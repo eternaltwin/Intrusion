@@ -8,6 +8,7 @@
     "url": "https://github.com/eternaltwin/intrusion.git"
   },
   "type": "module",
+  "main": "packages/server/dist/index.js",
   "workspaces": [
     "packages/shared",
     "packages/server",
@@ -20,6 +21,7 @@
     "build": "npm run build:shared && npm run build:client && npm run build:server",
     "dev": "npm run build:shared && concurrently -n shared,server,client -c cyan,green,yellow \"npm run dev --workspace=@intrusion/shared\" \"npm run dev --workspace=@intrusion/server\" \"npm run dev --workspace=@intrusion/client\"",
     "dev:etwin": "node scripts/dev-etwin-mock.mjs",
+    "db:sync": "node packages/server/dist/db/sync.js",
     "db:migrate-local": "tsx scripts/migrate-local-sqlite.ts",
     "start": "node packages/server/dist/index.js",
     "test": "vitest run -c vitest.config.mjs --configLoader native",

@@ -1280,4 +1280,31 @@ describe('@intrusion/server — PostgreSQL, Eternaltwin OAuth, Multi-Decks, Stor
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('never runs schema statements when the production server starts (Katal runs `db:sync` with the admin role)', async () => {
+    const queries: string[] = [];
+    const recordingDb: AppDatabase = {
+      query: async (text) => {
+        queries.push(text);
+        return { rows: [], rowCount: 0 };
+      },
+      transaction: async () => {
+        throw new Error('unexpected transaction');
+      },
+      close: async () => {},
+    };
+    await createApp({ db: recordingDb, assetsDir, isProduction: true });
+    expect(queries).toEqual([]);
+  });
+
+  it('exposes the entry point and the scripts Katal looks for at the repository root', () => {
+    const repoRoot = path.resolve(__dirname, '../../..');
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    const tsconfig = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tsconfig.json'), 'utf8'));
+    // Katal starts `<root tsconfig outDir>/<basename of package.json main>`
+    const started = path.join(tsconfig.compilerOptions.outDir, path.basename(pkg.main));
+    expect(path.normalize(started)).toBe(path.normalize('packages/server/dist/index.js'));
+    expect(pkg.scripts.build).toBeTruthy();
+    expect(pkg.scripts['db:sync']).toContain('packages/server/dist/db/sync.js');
+  });
 });

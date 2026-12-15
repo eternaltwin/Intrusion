@@ -234,10 +234,13 @@ export async function openDatabaseFromEnv(
 
   const poolConfig = resolvePgPoolConfig(env);
   const db = createPgPoolDatabase(poolConfig);
-  await initDatabaseSchema(db);
-  if (!isProduction && !env.VITEST) {
-    const { migrateLocalSqliteIfNeeded } = await import('./localSqliteMigration.js');
-    await migrateLocalSqliteIfNeeded(db, repoRoot);
+  // In production the schema is managed by `npm run db:sync` (admin role): the server's role cannot create tables.
+  if (!isProduction) {
+    await initDatabaseSchema(db);
+    if (!env.VITEST) {
+      const { migrateLocalSqliteIfNeeded } = await import('./localSqliteMigration.js');
+      await migrateLocalSqliteIfNeeded(db, repoRoot);
+    }
   }
   return db;
 }

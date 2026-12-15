@@ -1,30 +1,11 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { openDatabaseFromEnv } from './db/database.js';
+import { loadEnvFiles, repoRoot } from './env.js';
 import type { EternaltwinOauthConfig } from './services/auth.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../../..');
-
-const envCandidates = [
-  process.env.ENV_FILE,
-  path.resolve(process.cwd(), '.env'),
-  path.join(repoRoot, '.env'),
-].filter((p): p is string => Boolean(p));
-
-if (typeof process.loadEnvFile === 'function') {
-  const seen = new Set<string>();
-  for (const candidate of envCandidates) {
-    const resolved = path.resolve(candidate);
-    if (!seen.has(resolved) && fs.existsSync(resolved)) {
-      seen.add(resolved);
-      process.loadEnvFile(resolved);
-    }
-  }
-}
+loadEnvFiles();
 
 const isProduction =
   process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production';

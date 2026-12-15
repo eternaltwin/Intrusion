@@ -32,6 +32,7 @@ cp .env.example .env
   * Connexion **PostgreSQL** obligatoire via `DATABASE_URL` (`postgresql://...`) ou les variables Katal séparées (`DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`).
   * URL publique résolue depuis `SELF_URL` / `SELF_API_URL` (ou `PUBLIC_URL`), calculant automatiquement le callback OAuth `${SELF_URL}/api/auth/eternaltwin/callback` si `ETERNALTWIN_CALLBACK_URL` est omis.
   * L'authentification passe **exclusivement** par le serveur OAuth 2.0 d'**Eternaltwin** (`ETERNALTWIN_URL`, `ETERNALTWIN_CLIENT_ID`, `ETERNALTWIN_CLIENT_SECRET`). Aucune donnée personnelle autre que l'identifiant et le pseudonyme Eternaltwin n'est collectée ni stockée ; le jeton `access_token` OAuth n'est jamais persisté ni journalisé.
+  * Déploiement par le script [auto de Katal](https://gitlab.com/eternaltwin/katal/-/blob/main/docs/auto.md) : `npm ci`, `build`, `db:sync` (rôle PostgreSQL admin), puis `packages/server/dist/index.js` avec le rôle `main`, **qui ne peut pas modifier le schéma**. Katal déduit ce chemin du `main` de `package.json` et de l'`outDir` du `tsconfig.json` racine : ne pas les supprimer.
 * **Développement local (`NODE_ENV=development`) :**
   * Connexion à une base PostgreSQL locale (`DATABASE_URL=postgresql://...`) ou au moteur PostgreSQL embarqué sur disque (`DATABASE_URL=pglite://./data/pgdata`). Si une ancienne sauvegarde locale `data/intrusion.sqlite` est présente, elle est importée automatiquement une première fois vers PostgreSQL (ou à la demande via `npm run db:migrate-local`, nécessite Node.js 22.5+).
   * Si aucun client OAuth Eternaltwin n'est renseigné (ou si `ETERNALTWIN_DEV_AUTH=true`), un simulateur d'identité locale **sans mot de passe** (ou le serveur OAuth simulé `npm run dev:etwin`) permet de tester l'application hors-ligne sur `http://localhost:5173` / `http://localhost:8001`.
@@ -52,6 +53,9 @@ npm run db:migrate-local
 
 # Compiler tous les workspaces pour la production
 npm run build
+
+# Créer ou mettre à jour le schéma PostgreSQL (obligatoire avant `npm start` en production, rôle propriétaire du schéma)
+npm run db:sync
 
 # Démarrer le serveur de production (sert l'API + le client compilé sur PORT=8001)
 npm start
