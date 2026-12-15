@@ -1,0 +1,7 @@
+{
+  "files": [],
+  "references": [],
+  "compilerOptions": {
+    "outDir": "packages/server/dist"
+  }
+}

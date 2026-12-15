@@ -171,7 +171,8 @@ export async function createApp(opts: CreateAppOptions) {
   let db: AppDatabase;
   if (opts.db) {
     db = opts.db;
-    await initDatabaseSchema(db);
+    // In production the schema is managed by `npm run db:sync`
+    if (!isProduction) await initDatabaseSchema(db);
   } else if (opts.databaseUrl) {
     db = await openDatabaseFromEnv(
       { DATABASE_URL: opts.databaseUrl },
